@@ -36,10 +36,13 @@ async fn main() {
         .layer(CorsLayer::permissive())
         .with_state(state);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8080")
+    // 端口：优先读取 PORT 环境变量（Render 等平台注入，默认 10000），本地默认 8080
+    let port = env::var("PORT").unwrap_or_else(|_| "8080".to_string());
+    let addr = format!("0.0.0.0:{port}");
+    let listener = tokio::net::TcpListener::bind(&addr)
         .await
-        .expect("无法绑定 0.0.0.0:8080");
-    println!("后端已启动: http://127.0.0.1:8080");
+        .unwrap_or_else(|e| panic!("无法绑定 {addr}: {e}"));
+    println!("后端已启动: http://{addr}");
     axum::serve(listener, app).await.expect("服务异常退出");
 }
 

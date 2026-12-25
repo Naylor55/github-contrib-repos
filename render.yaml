@@ -1,0 +1,14 @@
+# Render 部署配置（Blueprint）：后端 Rust Web Service
+# 使用方式：Render 控制台 New → Blueprint → 选择本仓库，GITHUB_TOKEN 会在创建时提示填写
+services:
+  - type: web
+    name: github-contrib-backend
+    runtime: rust
+    rootDir: backend
+    buildCommand: cargo build --release --locked
+    startCommand: ./target/release/github-contrib-backend
+    envVars:
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: PORT
+        value: 10000

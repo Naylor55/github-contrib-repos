@@ -88,10 +88,10 @@ window.__APP_CONFIG__ = {
 ## 构建与运行
 
 ```powershell
-# 后端
+# 后端（监听端口默认 8080，可用 PORT 环境变量覆盖）
 cd backend
 $env:GITHUB_TOKEN = "ghp_xxxx"
-cargo run --release        # 监听 0.0.0.0:8080
+cargo run --release
 
 # 前端
 cd frontend
@@ -99,3 +99,12 @@ npm install
 npm run dev                 # 开发模式，/api 自动代理到 localhost:8080
 npm run build              # 产物在 frontend/dist/，可部署到任意静态托管
 ```
+
+## 部署（Render + Vercel）
+
+仓库根目录的 `render.yaml` 是后端的 Render Blueprint：
+
+1. [render.com](https://render.com) 用 GitHub 账号登录（免费层无需绑卡）；
+2. 控制台 **New → Blueprint** → 选择本仓库，创建时按提示填写 `GITHUB_TOKEN` 环境变量；
+3. 后端获得 `https://<name>.onrender.com` 地址（免费层 15 分钟无流量会休眠，冷启动约 1 分钟）；
+4. 前端部署到 Vercel 或任意静态托管，把 `frontend/public/config.js` 的 `apiBaseUrl` 改成后端地址后重新构建部署。
