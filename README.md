@@ -100,11 +100,14 @@ npm run dev                 # 开发模式，/api 自动代理到 localhost:8080
 npm run build              # 产物在 frontend/dist/，可部署到任意静态托管
 ```
 
-## 部署（Render + Vercel）
+## 部署（Koyeb + Vercel）
 
-仓库根目录的 `render.yaml` 是后端的 Render Blueprint：
+后端用 `backend/Dockerfile`（多阶段构建，运行镜像为 distroless，约 30MB）：
 
-1. [render.com](https://render.com) 用 GitHub 账号登录（免费层无需绑卡）；
-2. 控制台 **New → Blueprint** → 选择本仓库，创建时按提示填写 `GITHUB_TOKEN` 环境变量；
-3. 后端获得 `https://<name>.onrender.com` 地址（免费层 15 分钟无流量会休眠，冷启动约 1 分钟）；
-4. 前端部署到 Vercel 或任意静态托管，把 `frontend/public/config.js` 的 `apiBaseUrl` 改成后端地址后重新构建部署。
+1. [koyeb.com](https://koyeb.com) 用 GitHub 账号登录（免费档一个常驻 512MB 实例，无需绑卡）；
+2. 控制台 **Create Web App → GitHub** → 选择本仓库，Builder 选 **Dockerfile**，路径 `backend/Dockerfile`；
+3. 环境变量添加 `GITHUB_TOKEN`（你的只读 token）；
+4. 部署完成获得 `https://<name>-<org>.koyeb.app` 地址；
+5. 前端部署到 Vercel 或任意静态托管，把 `frontend/public/config.js` 的 `apiBaseUrl` 改成后端地址后重新构建部署。
+
+后端监听端口由 `PORT` 环境变量控制（Dockerfile 中默认 8000），本地开发默认 8080。
