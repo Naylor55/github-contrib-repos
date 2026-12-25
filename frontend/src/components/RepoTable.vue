@@ -93,7 +93,7 @@ const sorted = computed(() => {
 }
 
 .repo-table thead th {
-  background: #f0f2f5;
+  background: var(--thead-bg);
   font-size: 13px;
   color: var(--text-muted);
   white-space: nowrap;
@@ -155,7 +155,7 @@ const sorted = computed(() => {
   margin: 2px 4px 2px 0;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(9, 105, 218, 0.1);
+  background: var(--badge-bg);
   color: var(--accent);
   font-size: 11px;
   white-space: nowrap;
@@ -166,6 +166,6 @@ const sorted = computed(() => {
 }
 
 .repo-table tbody tr:hover {
-  background: #f6f8fa;
+  background: var(--hover-bg);
 }
 </style>

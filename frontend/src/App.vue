@@ -5,6 +5,25 @@ import type { ApiResponse } from './types'
 import RepoTable from './components/RepoTable.vue'
 
 const TOKEN_KEY = 'github_token'
+const THEME_KEY = 'theme'
+
+// 主题：优先 localStorage 记忆，其次跟随系统偏好
+const theme = ref(
+  localStorage.getItem(THEME_KEY) ??
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+)
+
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.value
+}
+
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  localStorage.setItem(THEME_KEY, theme.value)
+  applyTheme()
+}
+
+applyTheme()
 
 const username = ref('')
 const token = ref(localStorage.getItem(TOKEN_KEY) ?? '')
@@ -47,8 +66,45 @@ async function search() {
 <template>
   <div class="page">
     <header class="hero">
-      <h1>GitHub Contributor 仓库查询</h1>
-      <p>输入 GitHub 用户名，列出其作为 contributor 贡献过 commit 的所有仓库</p>
+      <div>
+        <h1>GitHub Contributor 仓库查询</h1>
+        <p>输入 GitHub 用户名，列出其作为 contributor 贡献过 commit 的所有仓库</p>
+      </div>
+      <button class="theme-toggle" type="button" title="切换主题" @click="toggleTheme">
+        <!-- 浅色时显示月亮（点击切到深色），深色时显示太阳 -->
+        <svg
+          v-if="theme === 'dark'"
+          class="icon-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <svg
+          v-else
+          class="icon-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
     </header>
 
     <form class="search" @submit.prevent="search">
@@ -73,7 +129,14 @@ async function search() {
         spellcheck="false"
         autocomplete="off"
       />
-      <span class="token-hint">只读 token 即可，本地浏览器记忆，仅发送给你自己部署的后端</span>
+      <span class="token-hint">
+        只读 token 即可，本地浏览器记忆，仅发送给你自己部署的后端 ·
+        <a
+          href="https://github.com/Naylor55/github-contrib-repos#%E5%A6%82%E4%BD%95%E8%8E%B7%E5%8F%96%E5%8F%AA%E8%AF%BB%E6%97%A0%E4%BB%BB%E4%BD%95-scope-%E7%9A%84-token"
+          target="_blank"
+          rel="noopener"
+        >如何获取只读 token？</a>
+      </span>
     </div>
 
     <p v-if="loading" class="status">正在逐年聚合贡献数据，账号越久需要切分的年份区间越多，请稍候…</p>
@@ -118,14 +181,43 @@ async function search() {
   padding: 32px 16px 64px;
 }
 
+.hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .hero h1 {
   font-size: 22px;
   margin: 0 0 4px;
 }
 
 .hero p {
-  margin: 0 0 20px;
+  margin: 0 0 8px;
   color: var(--text-muted);
+}
+
+.theme-toggle {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 .search {
@@ -145,7 +237,7 @@ async function search() {
 
 .search input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .search button {
@@ -186,7 +278,7 @@ async function search() {
 
 .token-row input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .token-hint {
@@ -202,7 +294,7 @@ async function search() {
   padding: 10px 12px;
   border: 1px solid var(--danger);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--panel);
   color: var(--danger);
 }
 

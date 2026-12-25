@@ -9,7 +9,29 @@
   --danger: #cf222e;
   --warn-bg: #fff8c5;
   --warn-border: #d4a72c;
+  --thead-bg: #f0f2f5;
+  --hover-bg: #f6f8fa;
+  --badge-bg: rgba(9, 105, 218, 0.1);
+  --focus-ring: rgba(9, 105, 218, 0.15);
   --radius: 10px;
+}
+
+/* 深色主题：由 document.documentElement.dataset.theme 控制 */
+[data-theme='dark'] {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #4493f8;
+  --accent-hover: #6cb6ff;
+  --danger: #f85149;
+  --warn-bg: #3d2e00;
+  --warn-border: #bb8009;
+  --thead-bg: #21262d;
+  --hover-bg: #1c2128;
+  --badge-bg: rgba(68, 147, 248, 0.15);
+  --focus-ring: rgba(68, 147, 248, 0.2);
 }
 
 * {
@@ -24,6 +46,7 @@ body {
   color: var(--text);
   font-size: 14px;
   line-height: 1.6;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 a {
