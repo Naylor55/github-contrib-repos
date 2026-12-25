@@ -100,14 +100,14 @@ npm run dev                 # 开发模式，/api 自动代理到 localhost:8080
 npm run build              # 产物在 frontend/dist/，可部署到任意静态托管
 ```
 
-## 部署（Koyeb + Vercel）
+## 部署（Zeabur + Vercel）
 
-后端用 `backend/Dockerfile`（多阶段构建，运行镜像为 distroless，约 30MB）：
+后端用 `backend/Dockerfile`（多阶段构建，运行镜像为 distroless，约 30MB，监听 `PORT` 环境变量指定的端口，默认 8000）：
 
-1. [koyeb.com](https://koyeb.com) 用 GitHub 账号登录（免费档一个常驻 512MB 实例，无需绑卡）；
-2. 控制台 **Create Web App → GitHub** → 选择本仓库，Builder 选 **Dockerfile**，路径 `backend/Dockerfile`；
-3. 环境变量添加 `GITHUB_TOKEN`（你的只读 token）；
-4. 部署完成获得 `https://<name>-<org>.koyeb.app` 地址；
+1. [zeabur.com](https://zeabur.com) 用 GitHub 账号登录（免费档支持 Serverless 容器，无需绑卡）；
+2. 创建项目 → 新建服务 → **Git** → 选择本仓库（若未自动识别 `backend/Dockerfile`，把服务根目录设为 `backend`）；
+3. 服务 **Variables** 里添加 `GITHUB_TOKEN`（你的只读 token）；
+4. 服务 **Networking** 生成公网域名（形如 `https://xxx.zeabur.app`，国内可直连）；
 5. 前端部署到 Vercel 或任意静态托管，把 `frontend/public/config.js` 的 `apiBaseUrl` 改成后端地址后重新构建部署。
 
-后端监听端口由 `PORT` 环境变量控制（Dockerfile 中默认 8000），本地开发默认 8080。
+免费档为 Serverless 容器，长时间无流量会休眠，下次访问冷启动约几十秒。本地开发后端默认监听 8080。
